@@ -108,6 +108,16 @@ final class KittyUnicodeTests {
         #expect(KittyPlaceholder.diacriticIndex[0x1D242] == 294)
     }
 
+    @Test func testUnicodePlacementTrueColorIdIsRGB() {
+        // Kitty encodes the image id as a 24-bit color, 0xRRGGBB (kitty and Claude Code write it so).
+        let h = HeadlessTerminal(queue: SwiftTermTests.queue, options: TerminalOptions(cols: 5, rows: 5)) { _ in }
+        let t = h.terminal!
+        t.feed(text: "\u{1b}[38;2;44;151;164m\u{10EEEE}\u{0305}\u{0305}")
+        let runs = placeholderRuns(in: t)
+        #expect(runs.count == 1)
+        #expect(runs[0].imageId == 0x2C97A4)
+    }
+
     @Test func testUnicodePlacementNone() {
         let h = HeadlessTerminal(queue: SwiftTermTests.queue, options: TerminalOptions(cols: 5, rows: 5)) { _ in }
         let t = h.terminal!
